@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Career from '../components/Career.astro';
+import Education from '../components/Education.astro';
+import Writing from '../components/Writing.astro';
+import Projects from '../components/Projects.astro';
+import Interests from '../components/Interests.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base>
+  <main class="container">
+    <Hero />
+    <Career />
+    <Education />
+    <Writing />
+    <Projects />
+    <Interests />
+    <Footer />
+  </main>
+</Base>
+
+<script is:inline>
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+</script>

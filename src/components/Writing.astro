@@ -1,0 +1,42 @@
+---
+const items = [
+  {
+    title: 'ATEC Transforms Test and Evaluation for Next Generation Command and Control',
+    outlet: 'Army AL&T — Behind the Frontlines',
+    kind: 'Article I wrote',
+    url: 'https://asc.army.mil/web/atec-transforms-test-and-evaluation-for-next-generation-command-and-control/',
+  },
+  {
+    title: 'ATEC hosts Multi-Domain Operations test demonstration',
+    outlet: 'army.mil',
+    kind: 'Interview',
+    url: 'https://www.army.mil/article/271518/atec_hosts_multi_domain_operations_test_demonstration',
+  },
+  {
+    title: 'Shifting Left: The Impact of Real-Time Analytics on Capability Assessment within Distributed Testing for MDO',
+    outlet: 'ITEA Multi-Domain Operations Workshop, 2024',
+    kind: 'Conference paper',
+    url: null,
+  },
+];
+---
+
+<section id="writing">
+  <h2 class="section-title">Writing &amp; Press</h2>
+  <ul>
+    {items.map((i) => (
+      <li>
+        {i.url ? <a href={i.url} target="_blank" rel="noopener">{i.title}</a> : <span class="title">{i.title}</span>}
+        <span class="meta">{i.kind} · {i.outlet}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+  li { display: grid; gap: 2px; }
+  li a, .title { font-weight: 600; color: var(--text); }
+  li a:hover { color: var(--accent); }
+  .meta { font-size: 13.5px; color: var(--muted); font-family: var(--mono); }
+</style>

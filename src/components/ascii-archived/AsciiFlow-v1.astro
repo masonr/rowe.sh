@@ -1,0 +1,110 @@
+<div class="term">
+  <div class="termbar">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="termtitle">atec/test · live dataflow</span>
+  </div>
+  <pre id="flow" aria-label="Animated diagram: test events stream into the ATEC Data Mesh cloud and out to live dashboards"></pre>
+</div>
+
+<style>
+  .term {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 32px 0 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+  .termbar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .r { background: #e0604f; }
+  .y { background: #e3b341; }
+  .g { background: #57ab5a; }
+  .termtitle {
+    margin-left: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  pre {
+    margin: 0;
+    padding: 18px 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    overflow-x: auto;
+  }
+  pre :global(.pkt) { color: var(--accent); font-weight: 700; }
+  pre :global(.cloud) { color: var(--accent2); font-weight: 700; }
+  pre :global(.bar) { color: var(--accent); }
+  pre :global(.ok) { color: #57ab5a; font-weight: 700; }
+  pre :global(.box) { color: var(--text); }
+</style>
+
+<script is:inline>
+  (() => {
+    const pre = document.getElementById('flow');
+    if (!pre) return;
+
+    const W = 12;
+    const spin = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
+    const labels = ['[TANK ]', '[UAS  ]', '[RADIO]'];
+
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+    const colorize = (s) =>
+      esc(s)
+        .replace(/≡/g, '<span class="pkt">≡</span>')
+        .replace(/⠿|☁|[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/g, (m) => `<span class="cloud">${m}</span>`)
+        .replace(/▮/g, '<span class="bar">▮</span>')
+        .replace(/✓/g, '<span class="ok">✓</span>');
+
+    const pipe = (t, off) => {
+      const chars = new Array(W).fill('─');
+      const p = (t + off) % W;
+      chars[p] = '≡';
+      if (p > 1) chars[p - 1] = '·';
+      return chars.join('');
+    };
+
+    const bar = (n) => '▮'.repeat(n) + '▯'.repeat(12 - n);
+
+    const render = (t) => {
+      const s = spin[t % spin.length];
+      const m = 6 + Math.round(3 * Math.sin(t / 3));
+      const r = 4 + Math.round(3 * Math.sin(t / 3 + 2));
+      const dag = t % 14 < 11 ? '✓' : '·';
+      const lines = [
+        '',
+        `  ${labels[0]} ${pipe(t, 0)} ──╮`,
+        `  ${labels[1]} ${pipe(t, 4)} ──┼─▶ ${s} ATECDM  ingest·tag·store`,
+        `  ${labels[2]} ${pipe(t, 8)} ──╯`.padEnd(33) + '│',
+        ''.padEnd(33) + '▼',
+        ''.padEnd(22) + '╭─ live analytics ───╮',
+        ''.padEnd(22) + `│ MTA   ${bar(m)} │`,
+        ''.padEnd(22) + `│ RTTA  ${bar(r)} │`,
+        ''.padEnd(22) + `│ DAG   ${dag} valid      │`,
+        ''.padEnd(22) + '╰────────────────────╯',
+        '',
+      ];
+      pre.innerHTML = colorize(lines.join('\n'));
+    };
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      render(4);
+    } else {
+      let t = 0;
+      render(t);
+      setInterval(() => render(++t), 140);
+    }
+  })();
+</script>

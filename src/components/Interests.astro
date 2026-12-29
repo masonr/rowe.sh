@@ -1,0 +1,41 @@
+---
+const interests = [
+  { name: 'Family', text: 'Home with my amazing wife, our son and daughter, a dog, and four cats. Loving, chaotic, and always vibing.' },
+  { name: 'Open source', text: 'Mostly Bash and Python tools for the Linux server and hosting crowd.' },
+  { name: 'Self-hosting', text: 'Homelab tinkerer. Servers, storage, containers, running my own services.' },
+  { name: 'Gaming', text: 'PC gamer, mostly FPS and strategy. I host game servers for friends occasionally and used to play on competitive FPS scrim teams back in the day. Find me on ', steam: true },
+];
+---
+
+<section id="interests">
+  <h2 class="section-title">Interests</h2>
+  <ul>
+    {interests.map((i) => (
+      <li>
+        <strong>{i.name}</strong>
+        <span>
+          {i.steam
+            ? <>{i.text} <a href="https://steamcommunity.com/id/Hadrian123" target="_blank" rel="noopener">Steam</a></>
+            : i.text}
+        </span>
+      </li>
+    ))}
+    <li>
+      <strong>Music</strong>
+      <span>
+        Former metal drummer, still behind a kit when I can be. I played drums on releases
+        from <a href="https://smileasshecries.bandcamp.com" target="_blank" rel="noopener">Smile As She Cries</a> and
+        <a href="https://www.youtube.com/@OurWakingDeception" target="_blank" rel="noopener">Our Waking Deception</a>,
+        and I post Phase Shift e-drum videos on
+        <a href="https://www.youtube.com/@MasonRowe" target="_blank" rel="noopener">my YouTube</a>.
+      </span>
+    </li>
+  </ul>
+</section>
+
+<style>
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  li { display: grid; grid-template-columns: 130px 1fr; gap: 16px; font-size: 15px; }
+  strong { color: var(--accent); }
+  span { color: var(--muted); }
+</style>

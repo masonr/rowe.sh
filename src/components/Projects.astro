@@ -1,0 +1,106 @@
+---
+const featured = {
+  name: 'YABS · Yet Another Bench Script',
+  desc: 'A single-file Bash script that estimates Linux server performance: disk with fio, network with iperf3, CPU and memory with Geekbench. Ships its own precompiled binaries for x86_64, aarch64, and riscv64, so it runs with zero dependencies and no root. Just curl and go.',
+  stats: 'Roughly 3,000 runs a day from a thousand-plus unique servers, and 2.9 million runs since I started counting. Live numbers on',
+  url: 'https://github.com/masonr/yet-another-bench-script',
+  meta: 'Bash · 6.9k★',
+};
+
+const projects = [
+  {
+    name: 'PLEXiDRIVE',
+    desc: 'Bash scripts that use cloud storage like Google Drive (via rclone) as the media library for a Plex server, with automated tiered uploads so cheap VPS disks act as a cache in front of the cloud.',
+    url: 'https://github.com/masonr/PLEXiDRIVE',
+    meta: 'Bash · rclone · 150★',
+  },
+  {
+    name: 'yabs-stats',
+    desc: 'Collects YABS results submitted by users around the world and serves a live dashboard of usage stats, plus a browser-side tool that gives your benchmark output a quick assessment.',
+    url: 'https://stats.yabs.sh',
+    meta: 'Python · stats.yabs.sh',
+  },
+  {
+    name: 'pyPatrol-node',
+    desc: 'Distributed ping and service monitor node built on Python and Sanic, for tracking uptime and latency to endpoints from multiple vantage points.',
+    url: 'https://github.com/masonr/pyPatrol-node',
+    meta: 'Python · Sanic',
+  },
+  {
+    name: 'Discord Billing License Bot',
+    desc: 'A small Python Discord bot that verifies WHMCS and Blesta billing panel licenses for hosting providers.',
+    url: 'https://github.com/masonr/Discord-Billing-License-Bot',
+    meta: 'Python · Discord API',
+  },
+];
+---
+
+<section id="projects">
+  <h2 class="section-title">Projects</h2>
+  <article class="featured">
+    <a class="title" href={featured.url} target="_blank" rel="noopener"><strong>{featured.name}</strong></a>
+    <p>{featured.desc}</p>
+    <p class="stats">{featured.stats} <a href="https://stats.yabs.sh" target="_blank" rel="noopener">stats.yabs.sh</a>.</p>
+    <span class="meta">{featured.meta} · <a href="https://yabs.sh" target="_blank" rel="noopener">yabs.sh</a></span>
+  </article>
+  <ul class="grid">
+    {projects.map((p) => (
+      <li>
+        <a href={p.url} target="_blank" rel="noopener">{p.name}</a>
+        <p>{p.desc}</p>
+        <span class="meta">{p.meta}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="muted more">
+    More on <a href="https://github.com/masonr" target="_blank" rel="noopener">my GitHub</a>.
+  </p>
+</section>
+
+<style>
+  .featured {
+    display: block;
+    position: relative;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .featured::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    padding: 1.5px;
+    background: linear-gradient(120deg, var(--accent), var(--accent2));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .featured .title strong { font-size: 17px; }
+  .featured p { margin: 8px 0; font-size: 15px; }
+  .featured .stats { color: var(--muted); font-size: 14px; }
+  .meta { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .grid li {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .grid a { font-weight: 600; }
+  .grid p { margin: 6px 0; font-size: 14.5px; color: var(--muted); }
+  .more { font-size: 14px; }
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,193 @@
+<div class="term">
+  <div class="termbar">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="termtitle">atec/test · live-fire dataflow</span>
+  </div>
+  <pre id="flow" aria-label="Animated diagram: systems under test fire on the range, data flows into the ATEC Data Mesh and out to live dashboards"></pre>
+</div>
+
+<style>
+  .term {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 32px 0 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+  .termbar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .r { background: #e0604f; }
+  .y { background: #e3b341; }
+  .g { background: #57ab5a; }
+  .termtitle {
+    margin-left: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  pre {
+    margin: 0;
+    padding: 16px 18px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--muted);
+    overflow-x: auto;
+  }
+  pre :global(.pkt) { color: var(--accent); font-weight: 700; }
+  pre :global(.boom) { color: var(--accent2); font-weight: 700; }
+  pre :global(.hot) { color: var(--accent); font-weight: 700; }
+  pre :global(.ok) { color: #57ab5a; font-weight: 700; }
+</style>
+
+<script is:inline>
+  (() => {
+    const pre = document.getElementById('flow');
+    if (!pre) return;
+
+    const INNER = 50;          // range box interior width
+    const TGT = 43;            // target column inside the range box
+    const MUZZLE = 10;         // projectile start column
+    const SEGW = INNER - MUZZLE;
+    const D = 37;              // dashboard box left edge
+    const spin = '-\\|/';
+
+    // only single-cell glyphs (measured): █ ○ ═ ╦ ▄ ─ │ · § ~ + = < > ( ) [ ] : / \ | o * # % @ ^ _ letters
+    const SYSTEMS = [
+      { name: 'TANK',    sprite: ['  ___   ', ' /###\\ ', '(o#o#o)>'], proj: '*', trail: '·', tgt: '[o]', boom: true },
+      { name: 'IFV',     sprite: ['  __    ', ' |##|>  ', ' (ooo)  '], proj: '*', trail: '·', tgt: '[o]', boom: true },
+      { name: 'MLRS',    sprite: [' /\\/\\  ', ' |###|> ', ' (ooo)  '], proj: '>', trail: '·', tgt: '[o]', boom: true },
+      { name: 'HELI',    sprite: [' --+--  ', '=###|~  ', '  _|_   '], proj: '*', trail: '·', tgt: '[o]', boom: true },
+      { name: 'UAS',     sprite: [' -=o=-  ', '   v    ', '        '], proj: '*', trail: '·', tgt: '[o]', boom: true },
+      { name: 'RADIO',   sprite: ['   O    ', '  |#))) ', ' _|_|_  '], proj: ')', trail: ')', tgt: '[+]', boom: false },
+      { name: 'C2 NODE', sprite: ['  [::]  ', '  _||_  ', '  |  |  '], proj: '@', trail: '·', tgt: '[+]', boom: false },
+      { name: 'MISSILE', sprite: ['   /\\   ', '   ||   ', '  /^^\\  '], proj: '*', trail: '·', tgt: '[o]', boom: true },
+    ];
+
+    // phase lengths (frames)
+    const FIRE = TGT - MUZZLE - 3;
+    const BOOM = 8, DROP = 6, CLOUD = 6, DASH = 10, SHIP = 6, HOLD = 4;
+    const CYCLE = FIRE + BOOM + DROP + CLOUD + DASH + SHIP + HOLD;
+
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const colorize = (s) =>
+      esc(s)
+        .replace(/§(.)§/g, '<span class="boom">$1</span>')
+        .replace(/\{([^}]+)\}/g, '<span class="hot">$1</span>')
+        .replace(/[*#@)≡]/g, '<span class="pkt">$&</span>')
+        .replace(/√/g, '<span class="ok">√</span>');
+
+    const bar = (n) => '#'.repeat(n) + '-'.repeat(12 - n);
+    const boomGlyph = (i) => ['*', '#', '%', '@', '*', 'o', '·', '·'][i] || '·';
+    const pad = (s, w) => (s + ' '.repeat(w)).slice(0, w);
+    // pad by *displayed* width: § and { } are zero-width color markers
+    const padV = (s, w) => s + ' '.repeat(Math.max(0, w - s.replace(/[§{}]/g, '').length));
+
+    // random system order, reshuffled each pass without repeating the last
+    let order = SYSTEMS.map((_, i) => i);
+    let idx = order.length;
+    const nextSystem = () => {
+      if (idx >= order.length) {
+        const last = order[order.length - 1];
+        do {
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+          }
+        } while (order[0] === last);
+        idx = 0;
+      }
+      return order[idx++];
+    };
+    let current = nextSystem();
+
+    const render = (t) => {
+      if (t > 0 && t % CYCLE === 0) current = nextSystem();
+      const sys = SYSTEMS[current];
+      const f = t % CYCLE;
+      const [s0, s1, s2] = sys.sprite;
+
+      // --- fire segment (cols MUZZLE..INNER of the middle sprite row)
+      let seg = ' '.repeat(SEGW);
+      if (f < FIRE) {
+        const x = MUZZLE + f;
+        seg = sys.trail.repeat(f) + sys.proj +
+              ' '.repeat(Math.max(0, TGT - x - 1)) + sys.tgt;
+      } else if (f < FIRE + BOOM) {
+        const b = f - FIRE;
+        seg = ' '.repeat(TGT - MUZZLE - 1) +
+              (sys.boom ? '§' + boomGlyph(b) + '§'
+                        : b < 4 ? sys.tgt : ' √ ');
+      } else if (f < FIRE + BOOM + DROP) {
+        const b = f - FIRE - BOOM;
+        seg = ' '.repeat(TGT - MUZZLE - 1) +
+              (sys.boom ? (b < 2 ? ' · ' : '   ') : (b < 3 ? ' √ ' : '   '));
+      }
+      seg = padV(seg, SEGW);
+
+      // --- connector (data dropping into cloud)
+      const di = f - FIRE - BOOM;
+      const p = di >= 0 ? di % 4 : -1;
+      const drop1 = p >= 0 && p < 2 ? '≡ data' : '| data';
+      const drop2 = p >= 2 && p < 4 ? '≡' : '▼';
+
+      // --- cloud stages
+      const s = spin[t % spin.length];
+      const ci = f - FIRE - BOOM - DROP;
+      const stage = ci >= 0 && ci < CLOUD ? ['ingest', 'tag', 'store'][Math.floor(ci / 2)] : null;
+      const stages = padV(
+        stage ? 'ingest·tag·store'.replace(stage, '{'+stage+'}') : 'ingest·tag·store',
+        20
+      );
+
+      // --- dashboards
+      const fi = f - FIRE - BOOM - DROP - CLOUD;
+      const fill = fi >= 0 ? Math.min(12, Math.round(((fi + 1) / DASH) * 12)) : 0;
+      const dag = fi >= DASH ? '√ ' : '· ';
+      const flowOn = fi >= 0 && fi < DASH ? '≡' : '-';
+
+      // --- consumers (right-hand box)
+      const gi = f - FIRE - BOOM - DROP - CLOUD - DASH;
+      const consumers = ['ai/ml tools', 'data products', 'leaders·users'];
+      const ship = gi >= 0 && gi < SHIP ? consumers[Math.floor(gi / 2)] : null;
+      const flowOn2 = gi >= 0 && gi < SHIP ? '≡' : '-';
+      const crow = (i) => '|' + padV(' ' + (ship === consumers[i] ? `{${consumers[i]}}` : consumers[i]), 20) + '|';
+
+      const lines = [
+        '',
+        '╭' + pad('─ live-fire: ' + sys.name + ' ──' + '─'.repeat(INNER), INNER) + '╮',
+        '|' + pad('  ' + s0, INNER) + '|',
+        '|' + pad('  ' + s1, MUZZLE) + seg + '|',
+        '|' + pad('  ' + s2, INNER) + '|',
+        '╰' + '─'.repeat(9) + '┬' + '─'.repeat(INNER - 10) + '╯',
+        ' '.repeat(10) + drop1,
+        ' '.repeat(10) + drop2,
+        ' '.repeat(5) + '╭─ atecdm ' + '─'.repeat(15) + '╮' + ' '.repeat(6) + '╭─ live analytics ───╮' + ' '.repeat(6) + '╭─ consumers ' + '─'.repeat(8) + '╮',
+        ' '.repeat(5) + `| ${s} ${stages} |` + `  ${flowOn}${flowOn}> ` + `| MTA   ${bar(fill)} |` + `  ${flowOn2}${flowOn2}> ` + crow(0),
+        ' '.repeat(5) + '╰' + '─'.repeat(24) + '╯' + ' '.repeat(6) + `| RTTA  ${bar(Math.max(0, fill - 3))} |` + ' '.repeat(6) + crow(1),
+        ' '.repeat(D) + `| DAG   ${dag}valid` + '      |' + ' '.repeat(6) + crow(2),
+        ' '.repeat(D) + '╰────────────────────╯' + ' '.repeat(6) + '╰────────────────────╯',
+        '',
+      ];
+      pre.innerHTML = colorize(lines.join('\n'));
+    };
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      render(FIRE + BOOM + DROP + CLOUD + DASH - 1);
+    } else {
+      let t = 0;
+      render(t);
+      setInterval(() => render(++t), 140);
+    }
+  })();
+</script>

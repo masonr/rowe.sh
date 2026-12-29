@@ -1,0 +1,158 @@
+---
+const roles = [
+  {
+    period: '2026 – present',
+    title: 'Deputy Command Chief Data & Analytics Officer · ATEC HQ',
+    org: 'Digital Modernization Directorate',
+    crest: '/img/orgs/atec.png',
+    blurb:
+      'Second to the Command CDAO and product owner for the ATEC Data Mesh, the command\u2019s cloud data and analytics platform. I set the technical direction, run the infrastructure team, and get pulled in as the tech SME for all things cloud and digital modernization.',
+  },
+  {
+    period: '2023 – 2026',
+    title: 'Chief Data & Analytics Officer · Army Evaluation Center',
+    org: 'Analytics, AI, and Digital Engineering Directorate',
+    crest: '/img/orgs/aec.png',
+    blurb:
+      'Led data modernization and cloud adoption for the Army\u2019s evaluation enterprise. Built out cloud-based, real-time test analytics for distributed testing and grew an in-house cloud/data engineering team.',
+  },
+  {
+    period: '2022 – 2023',
+    title: 'Computer Scientist · Army Evaluation Center',
+    org: 'U.S. Army Test and Evaluation Command',
+    crest: '/img/orgs/aec.png',
+    blurb:
+      'Moved from network data analysis into enterprise analytics and cloud strategy.',
+  },
+  {
+    period: '2018 – 2022',
+    title: 'Computer Scientist · DEVCOM Analysis Center',
+    org: 'Network & PNT Modeling & Simulation Branch',
+    crest: '/img/orgs/afc.svg',
+    blurb:
+      'Built network analysis models and geospatial data visualization tools for big Army network studies.',
+  },
+  {
+    period: '2015 – 2018',
+    title: 'Associate Computer Scientist · Air Force Research Laboratory',
+    org: 'Information Directorate, Rome NY',
+    crest: '/img/orgs/afrl.png',
+    blurb:
+      'Containerized information management services and wrote a lot of Bash and Python deployment tooling. This is where the open source bug bit.',
+  },
+];
+
+const highlights = [
+  {
+    name: 'ATEC Data Mesh',
+    text: 'Product owner for ATEC\u2019s Azure cloud data platform. It\u2019s the landing zone for test data, analytics, and app hosting across the command.',
+    link: { href: '/briefs/atec-data-mesh-overview.pdf', label: 'overview brief (pdf)' },
+  },
+  {
+    name: 'NGC2 data layer',
+    text: 'Co-led the Army\u2019s data layer assessment for Next Generation Command and Control, helping get data into the cloud near-real-time so analytics run during the test instead of months later.',
+  },
+  {
+    name: 'RTTA & Mission Thread Analysis',
+    text: 'Helps turn months of post-test data crunching into live insight while the test is still running.',
+    link: { href: '/briefs/itea-2024-rtta-shifting-left.pdf', label: 'ITEA 2024 brief (pdf)' },
+  },
+  {
+    name: 'Cloud & AI modernization',
+    text: 'Tech SME for the command\u2019s digital modernization push. I get pulled into whatever needs cloud, data engineering, or AI/ML, from new capability assessments to the unglamorous plumbing that makes it all work.',
+  },
+];
+---
+
+<section id="career">
+  <h2 class="section-title">Career</h2>
+  <ol class="timeline">
+    {roles.map((r) => (
+      <li>
+        <span class="period">{r.period}</span>
+        <div>
+          {r.crest ? <img class="crest" src={r.crest} alt="" loading="lazy" /> :
+            r.abbr ? <span class="abbr">{r.abbr}</span> : null}
+          <strong>{r.title}</strong>
+          <span class="org">{r.org}</span>
+          <p>{r.blurb}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <h3 class="subsection">What I work on</h3>
+  <ul class="highlights">
+    {highlights.map((h) => (
+      <li>
+        <strong>{h.name}</strong>
+        <p>{h.text}</p>
+        {h.link && <a class="cardlink" href={h.link.href} target="_blank" rel="noopener">{h.link.label} ↗</a>}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .timeline {
+    list-style: none;
+    margin: 0 0 40px;
+    padding: 0;
+    display: grid;
+    gap: 28px;
+  }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 20px;
+  }
+  .period {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 6px;
+    padding: 3px 8px;
+    height: fit-content;
+    width: fit-content;
+    justify-self: start;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .timeline strong { display: block; }
+  .crest { float: right; width: 44px; height: auto; margin-left: 12px; }
+  .abbr {
+    float: right;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 2px 6px;
+    margin-left: 12px;
+  }
+  .org { font-size: 14px; color: var(--muted); }
+  .timeline p { margin: 6px 0 0; font-size: 15.5px; }
+  .subsection { font-size: 18px; margin: 0 0 16px; }
+  .highlights {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .highlights li {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .highlights strong { color: var(--accent); font-size: 15px; }
+  .highlights p { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
+  .cardlink { font-family: var(--mono); font-size: 12.5px; display: inline-block; margin-top: 8px; }
+  @media (max-width: 560px) {
+    .highlights { grid-template-columns: 1fr; }
+    .timeline li { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>

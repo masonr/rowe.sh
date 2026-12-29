@@ -1,0 +1,99 @@
+---
+import AsciiFlow from './AsciiFlow.astro';
+---
+
+<header class="hero">
+  <nav>
+    <a href="#career">career</a>
+    <a href="#writing">writing</a>
+    <a href="#projects">projects</a>
+    <a href="#interests">interests</a>
+    <button id="theme-toggle" aria-label="Toggle theme">◐</button>
+  </nav>
+  <div class="me">
+    <img class="avatar" src="/img/avatar.png" alt="Mason Rowe" />
+    <h1>Mason Rowe</h1>
+  </div>
+  <p class="tagline">
+    I work on cloud and data for the Army Test and Evaluation Command (ATEC), and I
+    tinker with open source and play drums the rest of the time.
+  </p>
+  <p class="intro">
+    I'm the Deputy C2DAO at ATEC and product owner for the
+    <a href="/briefs/atec-data-mesh-overview.pdf" target="_blank" rel="noopener">ATEC Data Mesh</a>, the command's cloud platform for test data,
+    analytics, and app hosting. Before that I was a computer scientist buried in
+    network data analysis. These days I mostly help the Army test things faster
+    and get answers sooner.
+  </p>
+  <AsciiFlow />
+  <div class="links">
+    <a href="https://github.com/masonr" target="_blank" rel="noopener">github</a>
+    <a href="https://linkedin.com/in/masonrowe" target="_blank" rel="noopener">linkedin</a>
+    <a href="mailto:mason@rowe.sh">email</a>
+  </div>
+</header>
+
+<style>
+  .hero { padding: 32px 0 8px; }
+  nav {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 14px;
+    margin-bottom: 72px;
+  }
+  nav a { color: var(--muted); }
+  nav a:hover { color: var(--accent); }
+  #theme-toggle {
+    margin-left: auto;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 15px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  #theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+  .me { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; }
+  .avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+  }
+  h1 {
+    font-size: 46px;
+    margin: 0;
+    letter-spacing: -0.02em;
+    background: linear-gradient(100deg, var(--accent) 10%, var(--accent2) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    width: fit-content;
+  }
+  .tagline { font-size: 19px; color: var(--muted); margin: 0 0 16px; max-width: 560px; }
+  .intro { max-width: 620px; }
+  .links {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+  .links a {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    color: var(--text);
+    background: var(--card);
+  }
+  .links a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+</style>

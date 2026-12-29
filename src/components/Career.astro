@@ -5,6 +5,7 @@ const roles = [
     title: 'Deputy Command Chief Data & Analytics Officer',
     org: 'ATEC HQ · Digital Modernization Directorate',
     crest: '/img/orgs/atec.png',
+    crestUrl: 'https://atec.army.mil/',
     blurb:
       'Second to the Command CDAO and product owner for the ATEC Data Mesh, the command\u2019s cloud data and analytics platform. I set the technical direction, run the infrastructure team, and get pulled in as the tech SME for all things cloud and digital modernization.',
   },
@@ -13,6 +14,7 @@ const roles = [
     title: 'Chief Data & Analytics Officer · Army Evaluation Center',
     org: 'Analytics, AI, and Digital Engineering Directorate',
     crest: '/img/orgs/aec.png',
+    crestUrl: 'https://atec.army.mil/',
     blurb:
       'Led data modernization and cloud adoption for the Army\u2019s evaluation enterprise. Built out cloud-based, real-time test analytics for distributed testing and grew an in-house cloud/data engineering team.',
   },
@@ -21,6 +23,7 @@ const roles = [
     title: 'Computer Scientist · Army Evaluation Center',
     org: 'Analytics, AI, and Digital Engineering Directorate',
     crest: '/img/orgs/aec.png',
+    crestUrl: 'https://atec.army.mil/',
     blurb:
       'Moved from network data analysis into enterprise analytics and cloud strategy.',
   },
@@ -29,6 +32,7 @@ const roles = [
     title: 'Computer Scientist · DEVCOM Analysis Center',
     org: 'Network & PNT Modeling & Simulation Branch',
     crest: '/img/orgs/afc.svg',
+    crestUrl: 'https://www.army.mil/TDAC',
     blurb:
       'Built network analysis models and geospatial data visualization tools for big Army network studies.',
   },
@@ -37,6 +41,7 @@ const roles = [
     title: 'Associate Computer Scientist · Air Force Research Laboratory',
     org: 'Information Directorate, Rome NY',
     crest: '/img/orgs/afrl.png',
+    crestUrl: 'https://www.afrl.af.mil/ri/',
     blurb:
       'Containerized information management services and wrote a lot of Bash and Python deployment tooling. This is where the open source bug bit.',
   },
@@ -71,7 +76,7 @@ const highlights = [
       <li>
         <span class="period">{r.period}</span>
         <div>
-          {r.crest ? <img class="crest" src={r.crest} alt="" loading="lazy" /> :
+          {r.crest ? <a class="crestlink" href={r.crestUrl} target="_blank" rel="noopener"><img class="crest" src={r.crest} alt="" loading="lazy" /></a> :
             r.abbr ? <span class="abbr">{r.abbr}</span> : null}
           <strong>{r.title}</strong>
           <span class="org">{r.org}</span>
@@ -120,7 +125,9 @@ const highlights = [
     white-space: nowrap;
   }
   .timeline strong { display: block; }
-  .crest { float: right; width: 44px; height: auto; margin-left: 12px; }
+  .crestlink { float: right; margin-left: 12px; }
+  .crestlink:hover img { transform: scale(1.05); }
+  .crest { width: 44px; height: auto; display: block; transition: transform 0.15s ease; }
   .abbr {
     float: right;
     font-family: var(--mono);

@@ -18,7 +18,8 @@ const projects = [
     name: 'yabs-stats',
     desc: 'Collects YABS results submitted by users around the world and serves a live dashboard of usage stats, plus a browser-side tool that gives your benchmark output a quick assessment.',
     url: 'https://stats.yabs.sh',
-    meta: 'Python · stats.yabs.sh',
+    meta: 'Python · ',
+    metaLink: { href: 'https://stats.yabs.sh', label: 'stats.yabs.sh' },
   },
   {
     name: 'pyPatrol-node',
@@ -48,7 +49,7 @@ const projects = [
       <li>
         <a href={p.url} target="_blank" rel="noopener">{p.name}</a>
         <p>{p.desc}</p>
-        <span class="meta">{p.meta}</span>
+        <span class="meta">{p.meta}{p.metaLink && <a href={p.metaLink.href} target="_blank" rel="noopener">{p.metaLink.label}</a>}</span>
       </li>
     ))}
   </ul>
